@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ title }} | Smart News Admin{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">Smart <em>News</em> <span>Admin</span></a></h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  :root, html[data-theme="light"] {
+    --primary:#111; --secondary:#111; --accent:#c70000; --primary-fg:#fff;
+    --body-fg:#111; --body-bg:#fff; --body-quiet-color:#5f6368; --body-loud-color:#000;
+    --header-color:#fff; --header-branding-color:#fff; --header-bg:#111; --header-link-color:#fff;
+    --breadcrumbs-fg:#ddd; --breadcrumbs-link-fg:#fff; --breadcrumbs-bg:#333;
+    --link-fg:#111; --link-hover-color:#c70000; --link-selected-fg:#c70000;
+    --hairline-color:#dcdcdc; --border-color:#dcdcdc;
+    --darkened-bg:#f6f6f4; --selected-bg:#f6f6f4; --selected-row:#fff8e1;
+    --button-bg:#111; --button-hover-bg:#c70000;
+    --default-button-bg:#c70000; --default-button-hover-bg:#111;
+    --object-tools-bg:#111; --object-tools-hover-bg:#c70000;
+  }
+  html[data-theme="dark"] {
+    --header-bg:#000; --accent:#ff4d4d; --link-hover-color:#ff4d4d;
+  }
+
+  body { font-family:'Segoe UI',Arial,sans-serif; }
+  #header { border-bottom:3px solid var(--accent); padding:14px 40px; }
+  #site-name a { font-family:Georgia,'Times New Roman',serif; font-size:1.8rem; font-weight:700;
+                 letter-spacing:-.5px; text-decoration:none; color:#fff; }
+  #site-name em { color:#ff3b3b; font-style:normal; }
+  #site-name span { font-family:'Segoe UI',Arial,sans-serif; font-size:.7rem; font-weight:700;
+                    letter-spacing:.12em; text-transform:uppercase; margin-left:10px;
+                    padding:3px 8px; background:#fff; color:#111; vertical-align:middle; }
+  #user-tools a { border-bottom-color:rgba(255,255,255,.4); }
+
+  #content > h1, .breadcrumbs + #content h1 {
+    font-family:Georgia,'Times New Roman',serif; font-size:1.8rem; font-weight:700;
+    border-bottom:1px solid #111; padding-bottom:8px;
+  }
+  .module, .module caption, .module h2, .button, input[type=submit], input[type=button],
+  .submit-row input, .object-tools a, #changelist-filter { border-radius:0 !important; }
+  .module caption, .module h2 {
+    background:#111; font-size:.78rem; letter-spacing:.07em; text-transform:uppercase;
+  }
+  .module { border:1px solid var(--hairline-color); }
+  #changelist-filter h2 { background:#111; color:#fff; }
+  #changelist-filter li.selected a { color:var(--accent); font-weight:700; }
+  .object-tools a { text-transform:uppercase; letter-spacing:.06em; font-weight:700; font-size:.72rem; }
+  #recent-actions-module { border-top:3px solid #111; }
+  .button, input[type=submit], input[type=button], .submit-row input {
+    text-transform:uppercase; letter-spacing:.05em; font-weight:700; font-size:.75rem;
+  }
+</style>
+{% endblock %}

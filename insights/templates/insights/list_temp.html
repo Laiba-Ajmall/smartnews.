@@ -1,0 +1,7 @@
+{% extends 'insights/base_temp.html' %}
+{% block content %}
+<h2>Test Articles</h2>
+{% for a in articles %}
+  <p><a href="{% url 'detail' a.pk %}">{{ a.title }}</a> - {{ a.sentiment|default:"not analyzed" }}</p>
+{% endfor %}
+{% endblock %}

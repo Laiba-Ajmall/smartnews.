@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block ticker %}
+{% if page_obj.object_list %}
+<div class="ticker"><div class="wrap ticker-in">
+  <div class="ticker-label"><span class="tl-red">SMART</span><span class="tl-white">NEWS</span></div>
+  <div class="ticker-view"><div class="ticker-track">
+    {% for a in page_obj.object_list|slice:":6" %}<a href="{% url 'article_detail' a.pk %}">{{ a.title }}</a>{% endfor %}
+    {% for a in page_obj.object_list|slice:":6" %}<a href="{% url 'article_detail' a.pk %}">{{ a.title }}</a>{% endfor %}
+  </div></div>
+</div></div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+{% if using_cache %}
+  <div class="notice">Could not reach the News API. Showing cached articles from the local database.</div>
+{% endif %}
+
+<div class="sectionbar">
+  <h1 class="sectiontitle">{% if section %}{{ section }}{% else %}Latest news{% endif %}</h1>
+  <a class="refresh" href="?refresh=1{% if section %}&section={{ section }}{% endif %}">Refresh news</a>
+</div>
+
+{% if not page_obj.object_list %}
+  <div class="notice info">No articles to show. Connect to the internet and press Refresh news.</div>
+{% endif %}
+
+<div class="grid" id="article-grid">
+  {% for a in page_obj %}
+  <article class="card{% if forloop.first and page_obj.number == 1 %} lead{% endif %}">
+    {% if a.image_url %}
+      <img src="{{ a.image_url }}" alt="" loading="lazy"
+           onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'Image unavailable offline'}))">
+    {% else %}
+      <div class="noimg">No image</div>
+    {% endif %}
+    <div class="kicker">{{ a.source|cut:"The Guardian - " }}</div>
+    <h3><a href="{% url 'article_detail' a.pk %}">{{ a.title }}</a></h3>
+    <p>{{ a.description|striptags|truncatewords:30 }}</p>
+    <div class="meta">{{ a.source }}{% if a.published_at %} · {{ a.published_at|date:"d M Y" }}{% endif %}</div>
+    <a class="btn" href="{% url 'article_detail' a.pk %}">View details</a>
+  </article>
+  {% endfor %}
+</div>
+
+<div class="pager">
+  {% if page_obj.has_previous %}
+    <a href="?{% if section %}section={{ section }}&{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>
+  {% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?{% if section %}section={{ section }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<style>
+  .d-sub { color:var(--muted); font-size:.92rem; margin:10px 0 0; }
+  .stats { display:grid; grid-template-columns:repeat(5,1fr); border-top:3px solid var(--ink); border-bottom:1px solid var(--rule); margin:22px 0; }
+  .stat { padding:16px 18px; border-right:1px solid var(--rule); }
+  .stat:last-child { border-right:0; }
+  .stat .lbl { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .stat .num { font-family:var(--serif); font-size:2.8rem; font-weight:700; line-height:1.1; margin:6px 0 2px; }
+  .stat .sub { font-size:.78rem; color:var(--muted); }
+  .stat.pos .num { color:#0a7d3b; }
+  .stat.neg .num { color:var(--red); }
+  .stat.neu .num { color:#6b7280; }
+
+  .index { border-bottom:1px solid var(--rule); padding:0 0 22px; margin-bottom:26px; }
+  .index .head { display:flex; justify-content:space-between; align-items:baseline; }
+  .index .name { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .index .val { font-family:var(--serif); font-size:1.5rem; font-weight:700; }
+  .meter { position:relative; height:6px; background:#e5e5e5; margin-top:12px; }
+  .meter::after { content:""; position:absolute; left:50%; top:-4px; width:1px; height:14px; background:#999; }
+  .meter i { position:absolute; top:-6px; width:4px; height:18px; background:var(--ink); left:50%; transform:translateX(-50%); transition:left 1s ease; }
+  .meter-labels { display:flex; justify-content:space-between; font-size:.72rem; color:var(--muted); margin-top:10px; }
+
+  .dgrid { display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-bottom:30px; }
+  .panel { border-top:1px solid var(--rule); padding-top:14px; }
+  .panel h3 { font-family:var(--serif); font-size:1.15rem; margin:0 0 2px; }
+  .panel .hint { font-size:.78rem; color:var(--muted); margin-bottom:12px; }
+  .box { position:relative; height:280px; }
+  .legend { display:flex; gap:18px; margin-top:12px; font-size:.8rem; color:var(--muted); }
+  .legend i { display:inline-block; width:10px; height:10px; margin-right:6px; }
+
+  .insight { border-left:4px solid var(--red); padding:4px 0 4px 18px; margin:0 0 40px; }
+  .insight h3 { font-family:var(--serif); margin:0 0 6px; font-size:1.15rem; }
+  .insight p { font-family:var(--serif); font-size:1.1rem; line-height:1.6; margin:0; color:#333; }
+
+  @media (max-width:900px) { .stats { grid-template-columns:repeat(2,1fr); } .stat { border-bottom:1px solid var(--rule); } .dgrid { grid-template-columns:1fr; } }
+</style>
+
+<div class="sectionbar">
+  <h1 class="sectiontitle">Sentiment dashboard</h1>
+  <a class="refresh" href="{% url 'article_list' %}">← Back to news</a>
+</div>
+<p class="d-sub">Articles are analyzed locally with a word-list engine. No external API is used.</p>
+
+<section class="stats">
+  <div class="stat"><div class="lbl">Total articles</div><div class="num">{{ total_articles }}</div><div class="sub">Stored in database</div></div>
+  <div class="stat"><div class="lbl">Processed</div><div class="num">{{ total_processed }}</div><div class="sub" id="sCov"></div></div>
+  <div class="stat pos"><div class="lbl">Positive</div><div class="num">{{ positive }}</div><div class="sub" id="sPos"></div></div>
+  <div class="stat neg"><div class="lbl">Negative</div><div class="num">{{ negative }}</div><div class="sub" id="sNeg"></div></div>
+  <div class="stat neu"><div class="lbl">Neutral</div><div class="num">{{ neutral }}</div><div class="sub" id="sNeu"></div></div>
+</section>
+
+{% if total_processed == 0 %}
+  <div class="notice info">
+    No analyzed articles yet. Open any article, press <strong>Analyze Article</strong>, then come back to see the charts.
+    <a class="btn" style="margin-left:12px" href="{% url 'article_list' %}">Go to news</a>
+  </div>
+{% else %}
+
+<section class="index">
+  <div class="head"><span class="name">Overall sentiment index</span><span class="val"><span id="idxVal">0</span> · <span id="idxLbl"></span></span></div>
+  <div class="meter"><i id="idxPin"></i></div>
+  <div class="meter-labels"><span>Negative (-100)</span><span>Neutral (0)</span><span>Positive (+100)</span></div>
+</section>
+
+<section class="dgrid">
+  <div class="panel">
+    <h3>Sentiment distribution</h3><div class="hint">Share of each sentiment</div>
+    <div class="box"><canvas id="cDonut"></canvas></div>
+  </div>
+  <div class="panel">
+    <h3>Articles by sentiment</h3><div class="hint">Number of articles per category</div>
+    <div class="box"><canvas id="cBar"></canvas></div>
+  </div>
+</section>
+
+<section class="panel" style="margin-bottom:30px">
+  <h3>Sentiment share</h3><div class="hint">All processed articles in one bar</div>
+  <div style="position:relative;height:110px"><canvas id="cStack"></canvas></div>
+  <div class="legend">
+    <span><i style="background:#0a7d3b"></i>Positive</span>
+    <span><i style="background:#c70000"></i>Negative</span>
+    <span><i style="background:#6b7280"></i>Neutral</span>
+  </div>
+</section>
+
+<section class="insight">
+  <h3>Quick insight</h3>
+  <p id="insText"></p>
+</section>
+
+<div id="chart-missing" class="notice" style="display:none">
+  Charts could not load. Save Chart.js as <code>news/static/news/chart.umd.min.js</code> and restart the server.
+</div>
+{% endif %}
+
+<script src="{% static 'news/chart.umd.min.js' %}"></script>
+<script>
+var pos = {{ positive }}, neg = {{ negative }}, neu = {{ neutral }};
+var processed = {{ total_processed }}, total = {{ total_articles }};
+function pct(n) { return processed ? Math.round(n * 100 / processed) : 0; }
+var cov = total ? Math.round(processed * 100 / total) : 0;
+
+document.getElementById('sCov').textContent = cov + '% of all articles';
+document.getElementById('sPos').textContent = pct(pos) + '% of processed';
+document.getElementById('sNeg').textContent = pct(neg) + '% of processed';
+document.getElementById('sNeu').textContent = pct(neu) + '% of processed';
+
+if (processed > 0) {
+  var idx = Math.round((pos - neg) * 100 / processed);
+  var lbl = idx > 20 ? 'Mostly positive' : idx < -20 ? 'Mostly negative' : 'Balanced';
+  document.getElementById('idxVal').textContent = (idx > 0 ? '+' : '') + idx;
+  document.getElementById('idxLbl').textContent = lbl;
+  setTimeout(function () { document.getElementById('idxPin').style.left = ((idx + 100) / 2) + '%'; }, 200);
+
+  var max = Math.max(pos, neg, neu);
+  var txt = 'Most analyzed articles are neutral in tone (' + pct(neu) + '%).';
+  if (max === pos && pos > neg) txt = 'The overall tone is positive: ' + pct(pos) + '% of analyzed articles carry good news.';
+  else if (max === neg && neg > pos) txt = 'The overall tone is negative: ' + pct(neg) + '% of analyzed articles report bad news.';
+  else if (pos === neg && pos >= neu) txt = 'Positive and negative articles are evenly balanced.';
+  if (cov < 100) txt += ' ' + (total - processed) + ' article(s) are still waiting to be analyzed.';
+  document.getElementById('insText').textContent = txt;
+
+  if (typeof Chart === 'undefined') {
+    document.getElementById('chart-missing').style.display = 'block';
+  } else {
+    Chart.defaults.color = '#5f6368';
+    Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
+    var labels = ['Positive', 'Negative', 'Neutral'];
+    var data = [pos, neg, neu];
+    var colors = ['#0a7d3b', '#c70000', '#6b7280'];
+
+    new Chart(document.getElementById('cDonut'), {
+      type: 'doughnut',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderColor: '#fff', borderWidth: 3 }] },
+      options: { maintainAspectRatio: false, cutout: '62%',
+        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } } } }
+    });
+
+    new Chart(document.getElementById('cBar'), {
+      type: 'bar',
+      data: { labels: labels, datasets: [{ label: 'Articles', data: data, backgroundColor: colors, maxBarThickness: 64 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#dcdcdc' } }, x: { grid: { display: false } } } }
+    });
+
+    new Chart(document.getElementById('cStack'), {
+      type: 'bar',
+      data: { labels: ['Share'], datasets: labels.map(function (l, i) {
+        return { label: l, data: [pct(data[i])], backgroundColor: colors[i] };
+      }) },
+      options: { indexAxis: 'y', maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + c.raw + '%'; } } } },
+        scales: { x: { stacked: true, max: 100, ticks: { callback: function (v) { return v + '%'; } }, grid: { color: '#dcdcdc' } },
+                  y: { stacked: true, display: false } } }
+    });
+  }
+}
+</script>
+{% endblock %}

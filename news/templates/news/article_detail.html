@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="story">
+  <div class="kicker">{{ article.source|cut:"The Guardian - " }}</div>
+  <h1 class="story-title">{{ article.title }}</h1>
+  <p class="standfirst">{{ article.description|striptags }}</p>
+  <div class="byline">{{ article.source }}{% if article.published_at %} · Published {{ article.published_at|date:"d M Y, H:i" }}{% endif %}</div>
+
+  {% if article.image_url %}
+  <figure>
+    <img src="{{ article.image_url }}" alt=""
+         onerror="this.parentElement.style.display='none'">
+  </figure>
+  {% endif %}
+
+  <div class="story-body">{{ article.content|striptags|linebreaks }}</div>
+  <p><a class="source-link" href="{{ article.url }}" target="_blank">Read the original at source →</a></p>
+
+  <div class="actions">
+    <form method="post" action="{% url 'analyze_article' article.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">Analyze Article</button>
+    </form>
+    <form method="post" action="{% url 'generate_summary' article.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">Generate Summary</button>
+    </form>
+    <a href="{% url 'article_list' %}" class="btn ghost">← Back to news</a>
+  </div>
+
+  {% if article.sentiment %}
+    <div class="result sentiment-{{ article.sentiment|lower }}">
+      <strong>Sentiment:</strong> {{ article.sentiment|title }}
+      {% if article.sentiment_score is not None %}(score {{ article.sentiment_score|floatformat:2 }}){% endif %}
+    </div>
+  {% endif %}
+  {% if article.summary %}
+    <div class="result"><strong>Summary:</strong> {{ article.summary }}</div>
+  {% endif %}
+</article>
+{% endblock %}

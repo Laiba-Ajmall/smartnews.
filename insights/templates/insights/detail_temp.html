@@ -1,0 +1,8 @@
+{% extends 'insights/base_temp.html' %}
+{% block content %}
+<a href="{% url 'list' %}">← Back</a>
+<h2>{{ article.title }}</h2>
+<p>{{ article.description }}</p>
+<p>{{ article.content }}</p>
+{% include 'insights/_insights.html' %}
+{% endblock %}

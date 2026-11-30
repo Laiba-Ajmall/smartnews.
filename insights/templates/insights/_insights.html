@@ -1,0 +1,15 @@
+<hr>
+<form method="post" action="{% url 'analyze' article.pk %}" style="display:inline">
+  {% csrf_token %}<button class="btn">Analyze Article</button></form>
+<form method="post" action="{% url 'summarize' article.pk %}" style="display:inline">
+  {% csrf_token %}<button class="btn">Generate Summary</button></form>
+
+{% if article.sentiment %}
+  <div class="banner {% if article.sentiment == 'Positive' %}ok{% elif article.sentiment == 'Negative' %}err{% else %}warn{% endif %}" style="margin-top:14px">
+    <b>Sentiment:</b> {{ article.sentiment }} (score: {{ article.sentiment_score }})
+  </div>
+{% endif %}
+
+{% if article.summary %}
+  <div class="card" style="margin-top:14px"><div><h3>Summary</h3><p>{{ article.summary }}</p></div></div>
+{% endif %}
