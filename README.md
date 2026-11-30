@@ -101,14 +101,18 @@ When you click **Analyze Article**, the article text is compared against lists o
 
 ## Screenshots
 
-Add your screenshots to a `screenshots` folder and link them here:
-
-```
+### Home page
 ![Home](screenshots/home.png)
-![Dashboard](screenshots/dashboard.png)
+
+### Offline mode (cached news)
 ![Offline mode](screenshots/offline.png)
+
+### Analytics dashboard
+![Dashboard](screenshots/dashboard.png)
+![Charts](screenshots/charts.png)
+
+### Admin panel
 ![Admin](screenshots/admin.png)
-```
 
 ## Author
 
