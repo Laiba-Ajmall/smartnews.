@@ -49,7 +49,7 @@ smartnews/
 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/smartnews.git
+git clone https://github.com/Laiba-Ajmall/smartnews.git
 cd smartnews
 ```
 
